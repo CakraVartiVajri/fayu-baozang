@@ -285,14 +285,9 @@ function openArticle(id){
   document.getElementById('rtitle').textContent=x.t;
   const link=document.getElementById('rlink'); link.href=x.u||'#'; link.style.display=x.u?'':'none';
   let note='', bodyHtml='';
-  if(x.imgs&&x.imgs.length){
-    note='<div class="note"><strong>以下为原文图片（原图直显），共 '+x.imgs.length+' 张。</strong>图片加载可能稍慢；如需看完整原文请点右上角「原文」。</div>';
-    bodyHtml=x.imgs.map(p=>'<img src="'+esc(p)+'" loading="lazy" alt="'+esc(x.t)+'">').join('');
-  }else{
-    if(x.ot===2) note='<div class="note"><strong>原文图片中没有文字内容。</strong>保留标题和原文链接，如需查看请点右上角「原文」。</div>';
-    else if(x.img>3) note='<div class="note">原文含 '+x.img+' 张配图，本离线版为纯文字。如需看图请点右上角「原文」。</div>';
-    bodyHtml='<div class="zw">'+bodyHtmlFromText(x.c)+'</div>';
-  }
+  if(x.ot===2) note='<div class="note"><strong>原文图片中没有文字内容。</strong>保留标题和原文链接，如需查看请点右上角「原文」。</div>';
+  else if(x.img>3) note='<div class="note">原文含 '+x.img+' 张配图，本离线版为纯文字。如需看图请点右上角「原文」。</div>';
+  bodyHtml='<div class="zw">'+bodyHtmlFromText(x.c)+'</div>';
   document.getElementById('rbody').innerHTML=note+bodyHtml;
   const seq=filtered(), pos=seq.findIndex(a=>a.id===id);
   const prev=pos>0?getArticle(seq[pos-1].id):null;
