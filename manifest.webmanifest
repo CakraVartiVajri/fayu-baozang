@@ -1,0 +1,31 @@
+{
+  "name": "丹熷扎拉堪布 · 法语宝藏",
+  "short_name": "法语宝藏",
+  "description": "丹熷扎拉堪布法语文集离线阅读，禅意素雅，随时查阅。",
+  "start_url": "./?sharecode=3PB3MAWJYX",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f9f7",
+  "theme_color": "#e8efe9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
