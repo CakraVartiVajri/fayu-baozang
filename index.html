@@ -118,6 +118,15 @@ body.welcome-open{overflow:hidden}
   .rbody{padding:22px 18px;font-size:16px;line-height:2}
   .leadtitle .big{font-size:20px}
 }
+/* 密乘戒讲解：灌顶确认提示 */
+.vmask{position:fixed;inset:0;background:rgba(24,32,26,.56);display:none;align-items:center;justify-content:center;padding:22px;z-index:90}
+.vmask.on{display:flex}
+.vcard{background:var(--panel);border:1px solid var(--accent-line);border-radius:12px;max-width:400px;width:100%;padding:22px 20px 18px;box-shadow:0 12px 40px rgba(0,0,0,.24)}
+.vcard .vh{font-size:14px;color:var(--warn);font-weight:600;letter-spacing:.04em;margin-bottom:12px}
+.vcard .vt{font-size:14px;line-height:1.9;color:var(--ink)}
+.vcard .vb{display:flex;gap:9px;margin-top:20px}
+.vcard .vb button{flex:1;padding:11px 6px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--ink2);font-size:13px;cursor:pointer}
+.vcard .vb button.ok{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
 </style>
 </head>
 <body>
@@ -192,6 +201,16 @@ body.welcome-open{overflow:hidden}
   </main>
 </div>
 </div>
+<div class="vmask" id="initMask">
+  <div class="vcard">
+    <div class="vh">密乘戒讲解 · 阅读确认</div>
+    <div class="vt">注意！密乘戒讲解未得灌顶不得观看，请确认你是否具足灌顶</div>
+    <div class="vb">
+      <button id="initNo">暂不阅读</button>
+      <button class="ok" id="initYes">我已具足灌顶，继续</button>
+    </div>
+  </div>
+</div>
 <script src="data/meta.js"></script>
 <script src="data/articles.js"></script>
 <script>
@@ -213,6 +232,15 @@ function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 function hi(s,kw){if(!kw)return esc(s);const i=s.toLowerCase().indexOf(kw.toLowerCase());if(i<0)return esc(s);return esc(s.slice(0,i))+'<span class="hl">'+esc(s.slice(i,i+kw.length))+'</span>'+esc(s.slice(i+kw.length))}
 function fmt(d){return d||'日期未详'}
 function getArticle(id){return ALL.find(a=>a.id===id)||null}
+// 密乘戒讲解：打开卡片与文章前先确认是否具足灌顶
+function confirmInitiation(cb){
+  const m=document.getElementById('initMask');
+  m.classList.add('on');
+  const done=(ok)=>{m.classList.remove('on');if(ok)cb()};
+  document.getElementById('initYes').onclick=()=>done(true);
+  document.getElementById('initNo').onclick=()=>done(false);
+  m.onclick=e=>{if(e.target===m)done(false)};
+}
 
 function updateSortBtn(){
   sortBtn.innerHTML='<svg class="ico"><use href="#'+(asc?'i-down':'i-up')+'"/></svg><span>'+(asc?'默认顺序':'反向顺序')+'</span>';
@@ -256,8 +284,11 @@ function renderHome(){
     +'<div class="catgrid">'+cats.map(m=>'<div class="cat" data-m="'+m.id+'"><div class="n">'+m.count+'</div><div class="t">'+esc(m.name)+'</div></div>').join('')+'</div>'
     +'</div>';
   list.querySelectorAll('[data-m]').forEach(el=>el.onclick=()=>{
-    cur=el.dataset.m; kw=''; q.value=''; asc=true; updateSortBtn();
-    view='list'; render(); list.scrollTop=0;
+    const go=()=>{
+      cur=el.dataset.m; kw=''; q.value=''; asc=true; updateSortBtn();
+      view='list'; render(); list.scrollTop=0;
+    };
+    if(el.dataset.m==='mcjj') confirmInitiation(go); else go();
   });
 }
 // 章节列表页 / 搜索结果页：大标题 + 章节名逐条
@@ -282,6 +313,10 @@ function bodyHtmlFromText(c){
 }
 function openArticle(id){
   const x=getArticle(id); if(!x)return;
+  if(x.m==='mcjj'){confirmInitiation(()=>renderArticle(x));return;}
+  renderArticle(x);
+}
+function renderArticle(x){
   document.getElementById('rtitle').textContent=x.t;
   const link=document.getElementById('rlink'); link.href=x.u||'#'; link.style.display=x.u?'':'none';
   let note='', bodyHtml='';
@@ -289,7 +324,7 @@ function openArticle(id){
   else if(x.img>3) note='<div class="note">原文含 '+x.img+' 张配图，本离线版为纯文字。如需看图请点右上角「原文」。</div>';
   bodyHtml='<div class="zw">'+bodyHtmlFromText(x.c)+'</div>';
   document.getElementById('rbody').innerHTML=note+bodyHtml;
-  const seq=filtered(), pos=seq.findIndex(a=>a.id===id);
+  const seq=filtered(), pos=seq.findIndex(a=>a.id===x.id);
   const prev=pos>0?getArticle(seq[pos-1].id):null;
   const next=pos>=0&&pos<seq.length-1?getArticle(seq[pos+1].id):null;
   const rnav=document.getElementById('rnav');
@@ -320,6 +355,7 @@ q.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{
   render();list.scrollTop=0},220)};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
+    if(document.getElementById('initMask').classList.contains('on')){document.getElementById('initMask').classList.remove('on');return}
     if(reader.classList.contains('on')){reader.classList.remove('on');document.body.classList.remove('reading')}
     else if(kw){kw='';q.value='';view='home';render()}
     else if(view==='list'){goHome()}
