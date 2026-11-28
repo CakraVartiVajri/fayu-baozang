@@ -7,13 +7,6 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<script>
-/* 主屏启动时补齐 sharecode：不带 sharecode 的静态站访问会被拒绝(403)。
-   仅在线上 http(s) + standalone 模式生效，离线 APK 的本地页面不受影响。 */
-if(location.protocol.startsWith('http') && !/[?&]sharecode=/.test(location.search) && window.matchMedia('(display-mode: standalone)').matches){
-  location.replace(location.pathname + '?sharecode=3PB3MAWJYX' + location.hash);
-}
-</script>
 <title>丹熷扎拉堪布 · 法语宝藏</title>
 <style>
 :root{
