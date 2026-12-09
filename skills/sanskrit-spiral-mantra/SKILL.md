@@ -78,6 +78,7 @@ vtracer 一路踩下来：透明底用 binary → 透明区变实心黑块；合
 2. SIFT + BFMatcher(0.7) + RANSAC 求截图→预览 PNG 的 homography，把标记中心映射到预览坐标；
 3. 按 `build()` 的 step 公式复算所有单元中心，取距目标最近的两个单元，在它们之间插入 `('I','image1.png')`（双竖条 danda）；
 4. 先备份旧 SVG/PNG，再重生成并放大核对。项目脚本已支持 `build_one.py --insert-danda-after <序号>`。
+5. **若用户随后给了一版新 docx，先用 `difflib.SequenceMatcher` diff 新旧 `parse_sequence` 序列**：手工插入的分隔符可能已被用户写回文档，此时不要重复传 `--insert-danda-after`。
 
 ## Source
 
