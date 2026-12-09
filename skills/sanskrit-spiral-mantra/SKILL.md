@@ -79,6 +79,7 @@ vtracer 一路踩下来：透明底用 binary → 透明区变实心黑块；合
 3. 按 `build()` 的 step 公式复算所有单元中心，取距目标最近的两个单元，在它们之间插入 `('I','image1.png')`（双竖条 danda）；
 4. 先备份旧 SVG/PNG，再重生成并放大核对。项目脚本已支持 `build_one.py --insert-danda-after <序号>`。
 5. **若用户随后给了一版新 docx，先用 `difflib.SequenceMatcher` diff 新旧 `parse_sequence` 序列**：手工插入的分隔符可能已被用户写回文档，此时不要重复传 `--insert-danda-after`。
+6. **用户说「依旧重做覆盖」且路径未变时，不要假定源 docx 还是同一份**：先 `stat` 对比 docx 与上次 SVG 的 mtime。若 docx 更新过（本次就晚 8 分钟），按新内容重解包到**全新资产目录**（如 `assets_v4`），再 diff 序列确认增删；不要复用旧资产目录，以免混入已删除的图片。
 
 ## Source
 
